@@ -66,11 +66,18 @@ export async function handleTutorRequest(req: TutorRequest): Promise<TutorResult
   if (req.method !== 'POST') {
     return errorResult(405, 'Method not allowed.', { Allow: 'POST' });
   }
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
-    return errorResult(503, 'AI tutor is not configured. Add OPENROUTER_API_KEY to the deployment environment.');
+  const body = req.body as { messages?: unknown; apiKey?: unknown } | null;
+  if (body?.apiKey !== undefined && typeof body.apiKey !== 'string') {
+    return errorResult(400, 'API key must be a string.');
   }
-  const body = req.body as { messages?: unknown } | null;
+  const providedApiKey = typeof body?.apiKey === 'string' ? body.apiKey.trim() : '';
+  if (providedApiKey.length > 500) {
+    return errorResult(400, 'API key is too long.');
+  }
+  const apiKey = providedApiKey || process.env.OPENROUTER_API_KEY;
+  if (!apiKey) {
+    return errorResult(503, 'AI tutor is not configured. Add an OpenRouter key in the BYOK dashboard or set OPENROUTER_API_KEY.');
+  }
   const messages = parseMessages(body?.messages);
   if (!messages) {
     return errorResult(400, 'Send between 1 and 20 valid chat messages.');

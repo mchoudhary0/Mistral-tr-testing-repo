@@ -9,7 +9,7 @@ A free-tier GCSE Maths revision app with interactive algebra lessons, marked pra
 - Progress saved in `localStorage`
 - Optional Supabase sync using anonymous authentication
 - AI tutor through the OpenRouter Free Models Router
-- Serverless AI endpoint so the OpenRouter API key stays off the client
+- OpenRouter BYOK dashboard with browser-session key storage and a serverless tutor endpoint
 
 ## Run locally
 
@@ -18,9 +18,13 @@ npm install
 npm run dev
 ```
 
-The lessons and local progress work without external services. The AI tutor and cloud sync activate when their environment variables are configured.
+The lessons and local progress work without external services. The AI tutor works with a key saved in the BYOK dashboard or with `OPENROUTER_API_KEY`; cloud sync activates when the Supabase variables are configured.
 
 ## Configure the AI tutor
+
+Add your own OpenRouter key in the app’s **OpenRouter BYOK dashboard**. It is stored in the current tab’s session storage and sent with tutor requests; the server does not save it.
+
+Alternatively, configure a server-side key:
 
 1. Create an API key in OpenRouter.
 2. Copy `.env.example` to `.env`.
@@ -43,7 +47,7 @@ Without Supabase configuration, progress remains on the current device.
 
 Deploy the repository to Vercel and add these environment variables:
 
-- `OPENROUTER_API_KEY`
+- `OPENROUTER_API_KEY` — optional when users provide their own key in the BYOK dashboard
 - `OPENROUTER_MODEL` with the default `openrouter/free`
 - `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for optional sync
 

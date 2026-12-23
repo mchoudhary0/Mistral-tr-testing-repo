@@ -1,7 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { askTutor, type ChatMessage } from '../lib/tutor';
 
-export function TutorChat() {
+type TutorChatProps = {
+  apiKey?: string;
+};
+
+export function TutorChat({ apiKey }: TutorChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
@@ -25,7 +29,7 @@ export function TutorChat() {
     setLoading(true);
     setError(null);
     try {
-      const reply = await askTutor(nextMessages);
+      const reply = await askTutor(nextMessages, apiKey);
       setMessages([...nextMessages, { role: 'assistant', content: reply }]);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to contact the AI tutor.');
