@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Mascot } from './components/Mascot';
 import { OpenRouterSettings } from './components/OpenRouterSettings';
 import { TutorChat } from './components/TutorChat';
 import { lessons } from './data/lessons';
@@ -19,6 +20,7 @@ export default function App() {
   const selectedLesson = lessons.find(lesson => lesson.id === selectedLessonId) ?? lessons[0];
   const lessonProgress = progress.lessons[selectedLesson.id];
   const completed = completedCount(progress);
+  const xp = completed * 20;
   const progressPercent = Math.round((completed / lessons.length) * 100);
   const statusLabel = status === 'synced'
     ? 'Progress synced with Supabase'
@@ -42,13 +44,22 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div>
-          <p className="eyebrow">Free revision</p>
-          <h1>GCSE Maths</h1>
-          <p className="header-subtitle">Learn a step, try a question, and track your progress.</p>
+        <div className="header-hero">
+          <div className="mascot-wrap">
+            <Mascot />
+            <span className="mascot-bubble">Let’s learn!</span>
+          </div>
+          <div>
+            <p className="eyebrow">Free revision</p>
+            <h1>GCSE Maths</h1>
+            <p className="header-subtitle">Earn XP, complete lessons, and level up your maths.</p>
+          </div>
         </div>
         <div className="progress-summary" aria-label="Course progress">
-          <span>{completed} of {lessons.length} lessons complete</span>
+          <div className="progress-topline">
+            <span>{completed} of {lessons.length} lessons complete</span>
+            <span className="xp-badge">{xp} XP</span>
+          </div>
           <div className="progress-track">
             <div className="progress-value" style={{ width: `${progressPercent}%` }} />
           </div>
@@ -70,7 +81,7 @@ export default function App() {
               <button
                 key={lesson.id}
                 type="button"
-                className={selected ? 'lesson-button selected' : 'lesson-button'}
+                className={`lesson-button${selected ? ' selected' : ''}${item?.completed ? ' completed' : ''}`}
                 onClick={() => setSelectedLessonId(lesson.id)}
                 aria-current={selected ? 'step' : undefined}
               >
