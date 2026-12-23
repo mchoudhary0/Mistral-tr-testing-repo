@@ -3,11 +3,14 @@ export type ChatMessage = {
   content: string;
 };
 
-export async function askTutor(messages: ChatMessage[]): Promise<string> {
+export async function askTutor(messages: ChatMessage[], apiKey?: string): Promise<string> {
   const response = await fetch('/api/tutor', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages: messages.slice(-20) })
+    body: JSON.stringify({
+      messages: messages.slice(-20),
+      apiKey: apiKey?.trim() || undefined
+    })
   });
   const data = await response.json() as { error?: string; message?: string };
   if (!response.ok) {

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { OpenRouterSettings } from './components/OpenRouterSettings';
 import { TutorChat } from './components/TutorChat';
 import { lessons } from './data/lessons';
+import { useOpenRouterKey } from './hooks/useOpenRouterKey';
 import { useProgress } from './hooks/useProgress';
 import { completedCount, isAnswerCorrect } from './lib/progress';
 
@@ -9,6 +11,11 @@ export default function App() {
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
   const { progress, status, recordLessonAttempt } = useProgress();
+  const {
+    apiKey: openRouterApiKey,
+    storageError: openRouterStorageError,
+    updateApiKey: updateOpenRouterApiKey
+  } = useOpenRouterKey();
   const selectedLesson = lessons.find(lesson => lesson.id === selectedLessonId) ?? lessons[0];
   const lessonProgress = progress.lessons[selectedLesson.id];
   const completed = completedCount(progress);
@@ -49,6 +56,11 @@ export default function App() {
         </div>
       </header>
       <main className="app-layout">
+        <OpenRouterSettings
+          apiKey={openRouterApiKey}
+          storageError={openRouterStorageError}
+          onSave={updateOpenRouterApiKey}
+        />
         <aside className="lesson-list" aria-label="Lessons">
           <h2>Algebra path</h2>
           {lessons.map((lesson, index) => {
@@ -117,7 +129,7 @@ export default function App() {
             ) : null}
           </div>
         </section>
-        <TutorChat />
+        <TutorChat apiKey={openRouterApiKey} />
       </main>
     </div>
   );
